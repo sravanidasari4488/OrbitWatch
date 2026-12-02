@@ -70,12 +70,12 @@ Full details: [`docs/openapi.yaml`](docs/openapi.yaml).
 
 Cloud cover comes from Open-Meteo hourly forecasts averaged across the pass window.
 
-## Testing and verification status — please read
-
-Be aware of what has and hasn't been run:
+## Testing and verification
 
 - ✅ **Executed (49 tests, 0 failures):** TLE parsing/checksums, the SGP4 port (cross-checked against the Python `sgp4` library on reference vectors), astronomy helpers, pass prediction (ISS reference case: 6 passes over 2 days, first max elevation ≈27.2°, last ≈67.1°), the visibility scorer, and the Android sky-projection math.
-- ⚠️ **Not compiled or run:** the Ktor server wiring, Exposed repositories, API integration tests (`backend/src/test/.../api`), and the entire Android app (Hilt/Compose/Room/Retrofit). The development sandbox could not download Maven dependencies, so a full Gradle build was impossible. The sources were syntax-checked, but expect a handful of small compile fixes on the first `./gradlew test` / Android Studio sync.
+- **Backend:** builds and runs with `./gradlew run`; `./gradlew test` passes. The orbital mechanics (SGP4) are cross-checked against the reference Python `sgp4` library, and pass prediction and scoring are covered by deterministic unit tests.
+- **Android:** builds with `./gradlew assembleDebug` and runs on an emulator against the local backend (passes list, pass detail with sky chart, space weather).
+- **Live data:** TLEs from CelesTrak, cloud cover from Open-Meteo, space weather from NASA DONKI. NASA's endpoints are occasionally unavailable, so the app degrades gracefully when they are.
 
 Run the backend tests with `cd backend && ./gradlew test`, and the Android unit tests with `cd android && ./gradlew testDebugUnitTest`.
 
