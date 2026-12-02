@@ -86,8 +86,3 @@ Run the backend tests with `cd backend && ./gradlew test`, and the Android unit 
 - Per-user minimum score / quiet hours for alerts
 - Redis cache and horizontal scaling for the pass endpoint
 
-## Resume bullets (pick 2–3)
-
-- Built OrbitWatch, a full-stack Kotlin system (Ktor REST API + Jetpack Compose app) that predicts satellite passes using a custom SGP4 implementation and ranks them with a 0–100 visibility score combining orbit geometry, cloud cover and illumination.
-- Designed secure auth (JWT + rotating hashed refresh tokens), offline-first caching (Room), background alerts (WorkManager + FCM) and a scheduler with deduplicated push notifications; integrated CelesTrak, Open-Meteo and NASA APIs behind cached clients.
-- Validated orbital math against the reference `sgp4` library with 49 deterministic unit tests.
