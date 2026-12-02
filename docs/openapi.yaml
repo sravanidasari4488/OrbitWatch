@@ -1,0 +1,164 @@
+openapi: 3.0.3
+info:
+  title: OrbitWatch API
+  version: 1.0.0
+  description: Satellite pass prediction with visibility scoring.
+servers:
+  - url: http://localhost:8080
+security: []
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        "200": { description: OK }
+  /api/v1/auth/register:
+    post:
+      summary: Register a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "200": { description: Tokens, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
+        "409": { description: Email already registered }
+  /api/v1/auth/login:
+    post:
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "200": { description: Tokens, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
+        "401": { description: Invalid credentials }
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotate refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [refreshToken], properties: { refreshToken: { type: string } } }
+      responses:
+        "200": { description: New tokens, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
+        "401": { description: Invalid or expired refresh token }
+  /api/v1/satellites:
+    get:
+      summary: Search the satellite catalog
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Satellites }
+  /api/v1/satellites/{id}:
+    get:
+      summary: Satellite details
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Satellite }
+        "404": { description: Not found }
+  /api/v1/satellites/{id}/track:
+    get:
+      summary: Ground track
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Track points }
+  /api/v1/passes:
+    get:
+      summary: Upcoming passes with visibility scores
+      description: Public; if a bearer token is supplied the user's watchlist is used.
+      security: [ {}, { bearerAuth: [] } ]
+      parameters:
+        - { name: lat, in: query, required: true, schema: { type: number } }
+        - { name: lon, in: query, required: true, schema: { type: number } }
+        - { name: days, in: query, schema: { type: integer, default: 3 } }
+        - { name: minElevation, in: query, schema: { type: number, default: 10 } }
+        - { name: from, in: query, description: Start time (epoch seconds), schema: { type: integer } }
+        - { name: visibleOnly, in: query, schema: { type: boolean, default: false } }
+        - { name: includeTrack, in: query, schema: { type: boolean, default: true } }
+        - { name: satellites, in: query, description: Comma-separated NORAD ids, schema: { type: string } }
+      responses:
+        "200": { description: Passes }
+  /api/v1/watchlist:
+    get:
+      summary: List watched satellites
+      security: [ { bearerAuth: [] } ]
+      responses:
+        "200": { description: Watchlist }
+        "401": { description: Unauthorized }
+    post:
+      summary: Add a satellite to the watchlist
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [noradId], properties: { noradId: { type: integer } } }
+      responses:
+        "201": { description: Updated watchlist }
+        "404": { description: Unknown satellite }
+  /api/v1/watchlist/{id}:
+    delete:
+      summary: Remove satellite from watchlist
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Removed }
+  /api/v1/devices:
+    post:
+      summary: Register an FCM device token (optionally with lat/lon)
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [fcmToken], properties: { fcmToken: { type: string }, lat: { type: number }, lon: { type: number } } }
+      responses:
+        "201": { description: Registered }
+  /api/v1/devices/{token}:
+    delete:
+      summary: Unregister a device token
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Removed }
+  /api/v1/space-weather:
+    get:
+      summary: Geomagnetic activity and aurora outlook
+      responses:
+        "200": { description: Space weather }
+  /api/v1/space-weather/apod:
+    get:
+      summary: NASA Astronomy Picture of the Day
+      responses:
+        "200": { description: APOD }
+  /api/v1/me:
+    get:
+      summary: Current user
+      security: [ { bearerAuth: [] } ]
+      responses:
+        "200": { description: User }
+        "401": { description: Unauthorized }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+    AuthResponse:
+      type: object
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresInSeconds: { type: integer }
+        user: { type: object, properties: { id: { type: string }, email: { type: string } } }

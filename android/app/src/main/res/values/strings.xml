@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">OrbitWatch</string>
+    <string name="channel_pass_alerts">Pass alerts</string>
+    <string name="channel_pass_alerts_desc">Heads-up before a bright satellite pass</string>
+    <string name="channel_space_weather">Space weather</string>
+    <string name="channel_space_weather_desc">Aurora and geomagnetic storm alerts</string>
+</resources>

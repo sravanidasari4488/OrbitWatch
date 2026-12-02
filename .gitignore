@@ -1,0 +1,17 @@
+# Gradle / build
+.gradle/
+build/
+.kotlin/
+*.class
+# IDE
+.idea/
+*.iml
+.vscode/
+# Local data & secrets
+backend/data/
+local.properties
+google-services.json
+*.jks
+*.keystore
+firebase*.json
+.env

@@ -1,0 +1,35 @@
+# Local stack: PostgreSQL + the OrbitWatch backend.
+#   docker compose up --build
+# The Android emulator reaches the backend at http://10.0.2.2:8080/api/v1/
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orbitwatch
+      POSTGRES_USER: orbitwatch
+      POSTGRES_PASSWORD: orbitwatch
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbitwatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/orbitwatch
+      DB_USER: orbitwatch
+      DB_PASSWORD: orbitwatch
+      JWT_SECRET: change-me-to-a-long-random-string-before-deploying
+      NASA_API_KEY: DEMO_KEY          # get a free key at https://api.nasa.gov for higher rate limits
+      # FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase.json   # enables real push notifications
+
+volumes:
+  pgdata:
